@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5
+
+Documentation only. If you run 1.0.4, there is no need to update.
+
+- The README uses placeholders instead of real titles in its examples.
+
 ## 1.0.4
 
 The stack did not change. Restart, then refresh open conversations as the README
