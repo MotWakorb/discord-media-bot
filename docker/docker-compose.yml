@@ -1,0 +1,19 @@
+# Rendered by install.py. In Portainer, paste the installed copy as it is and
+# add HERMES_UID and HERMES_GID from .env under "Environment variables".
+services:
+  media-bot:
+    image: nousresearch/hermes-agent:latest   # pin a version once it works for you
+    container_name: media-bot
+    restart: unless-stopped
+    command: gateway run
+    environment:
+      # The user that owns the data folder on the host.
+      HERMES_UID: "${HERMES_UID:-10000}"
+      HERMES_GID: "${HERMES_GID:-10000}"
+    volumes:
+      - "{{DATA_DIR}}:/opt/data"
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+          cpus: "2.0"

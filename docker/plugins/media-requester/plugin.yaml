@@ -1,0 +1,6 @@
+name: media-requester
+version: "1.1.1"
+description: "Tells the media tools which Discord user is asking, so per-user settings (time zone) cannot be mixed up, and handles the owner's Approve/Deny buttons on Telegram."
+author: "MotWakorb + Hermes Agent"
+provides_hooks:
+  - pre_tool_call

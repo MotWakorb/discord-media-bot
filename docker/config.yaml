@@ -1,0 +1,97 @@
+# Settings for the Hermes gateway that runs the bot. install.py fills in the
+# {{...}} parts once and never overwrites the installed copy. No keys in here:
+# they live in .env.
+
+model:
+  default: {{MODEL}}
+  provider: media-model
+  base_url: {{MODEL_BASE_URL}}
+  api_mode: chat_completions
+  key_env: MODEL_API_KEY
+
+providers:
+  media-model:
+    name: Media bot model
+    base_url: {{MODEL_BASE_URL}}
+    model: {{MODEL}}
+    discover_models: true
+    key_env: MODEL_API_KEY
+
+# Discord is ENABLED entirely through .env (DISCORD_BOT_TOKEN + allowlist) —
+# no config.yaml section is needed for that, and .env values take precedence.
+# The `discord:` block below does NOT enable Discord; it adds slash-command
+# access control (a second axis beside DISCORD_ALLOWED_USERS/ROLES, which
+# govern who may CHAT). Other behavior toggles (require_mention,
+# free_response_channels, auto_thread, ...) can be added here later.
+
+# --- Discord slash-command access control ---------------------------------
+# Gates WHO may run slash commands (/new, /sethome, ...). Chat is never gated.
+# Listing admin user IDs ENABLES gating; with no admin list set (the default),
+# everyone who can chat may run every slash command. Once enabled: listed
+# admins get every command; everyone else is limited to the /help + /whoami
+# floor plus anything named in *_user_allowed_commands below.
+# Scope: Discord server channels + threads = "group"; DMs = "dm".
+# Values are Discord user snowflakes (get yours via /whoami or dev-mode
+# "Copy User ID") — NOT roles. Restart the container after editing.
+# SAFETY: do NOT add `enabled: false` here — DISCORD_BOT_TOKEN in .env is what
+# keeps Discord running, and an explicit enabled:false overrides it and takes
+# the bot dark.
+discord:
+  # Suppress ALL restart noise in Discord chats: the "⚠️ shutting down / restarting"
+  # notices, the "♻️ Gateway online / restarted" pings, and interrupted-cron notices
+  # to Discord. Keeps channels clean across restarts. (Platform default: true.)
+  gateway_restart_notification: false
+  # Which channels it answers in: DISCORD_ALLOWED_CHANNELS in .env.
+  group_allow_admin_from:          # server channels / threads
+    - "{{OWNER_DISCORD_ID}}"
+  allow_admin_from:                # DMs with the bot
+    - "{{OWNER_DISCORD_ID}}"
+  # Optional: extra commands non-admins may run (added to the /help, /whoami
+  # floor). Left unset => people can only chat. Example:
+  # group_user_allowed_commands:
+  #   - queue
+
+# --- Runtime containment --------------------------------------------
+# The Discord session gets ONLY the `skills` toolset, plus the Discord
+# messaging tools (added automatically, not listed here). Everything else —
+# terminal, web, browser, file, code_execution, cron, delegation — is OFF:
+# the bot physically cannot run scripts, read files, or call the Sonarr/
+# Radarr APIs directly. Its only path to the media servers is the MCP tools
+# registered below. Do not add toolsets back to this list; the whole point
+# is that a prompt-injected or misbehaving model has no execution surface.
+platform_toolsets:
+  discord:
+    - skills
+
+# The guarded media scripts exposed as MCP tools (mcp_media_queue,
+# mcp_media_status, mcp_media_missing, mcp_media_retry,
+# mcp_media_request_remove,
+# mcp_media_search, mcp_media_rescan, mcp_media_pending). There is
+# deliberately NO approve/deny tool: removals and imports are always held for the
+# owner, who approves with the buttons on Telegram or on the box,
+# so the bot can never grant itself an approval.
+#
+# The MCP subprocess receives a FILTERED environment from the gateway
+# (PATH/HOME/etc. only). HERMES_HOME is passed explicitly so the scripts
+# find /opt/data/.env and `hermes send` finds the Telegram profile.
+# Sonarr/Radarr credentials stay in the .env next to this file (the
+# scripts load it themselves) — never paste them into this file.
+mcp_servers:
+  media:
+    command: /opt/hermes/.venv/bin/python
+    args:
+      - /opt/data/skills/home-media-bot/scripts/media_mcp_server.py
+    env:
+      HERMES_HOME: /opt/data
+    timeout: 120
+
+# media-requester (docker/plugins/) tells the media tools which Discord user is
+# asking, for per-user time zones. Without it everyone gets the default zone.
+# It also handles the owner's Approve/Deny buttons on Telegram.
+# Hermes' own plugin updates post notices into the people channels, so they are
+# off here; run `hermes plugins update` by hand.
+plugins:
+  auto_apply: false
+  auto_update_check_hours: 0
+  enabled:
+    - media-requester
