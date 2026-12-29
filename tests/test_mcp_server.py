@@ -60,6 +60,15 @@ def main():
     check("no approve/deny tool", not any("approve" in n or "deny" in n
                                           for n in names))
 
+    import re
+    real = {f"mcp__media__{name}" for name in names}  # as Hermes registers them
+    for path in ("SOUL.md", os.path.join("skills", "home-media-bot", "SKILL.md"), "config.yaml"):
+        with open(os.path.join(HERE, "..", "docker", path), encoding="utf-8") as fh:
+            used = set(re.findall(r"mcp_+media_+[a-z_]*[a-z]", fh.read()))
+        check(f"{path} uses only real tool names", bool(used) and used <= real, sorted(used - real))
+        if path.endswith("SKILL.md"):
+            check("SKILL.md explains every tool", used == real, sorted(real - used))
+
     print("== held-path wiring (stubbed script runner) ==")
     calls, notified = [], []
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4
+
+The stack did not change. Restart, then refresh open conversations as the README
+shows under "Change settings, update, check".
+
+- The bot's instructions name its tools exactly as Hermes does, so it no longer
+  has to search for them first.
+
 ## 1.0.3
 
 The stack did not change; a restart is enough.

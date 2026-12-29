@@ -165,6 +165,12 @@ in the bot's folder. With Portainer, restart `media-bot`, and paste the stack
 again when the changelog says it changed. The previous files
 are kept in `backups/`, which contains your keys too.
 
+Open conversations keep the old instructions until you run:
+
+```bash
+docker exec -u "$(id -u)" -e HOME=/opt/data -e HERMES_HOME=/opt/data media-bot /opt/hermes/.venv/bin/hermes sessions refresh-prompts
+```
+
 An update rewrites `SOUL.md`, `SKILL.md`, the scripts and the plugin. Your
 `.env` and `config.yaml` are left alone. Setting `MEDIA_BOT_ALLOW_REPAIR=false`
 in `.env` makes the bot read-only.

@@ -76,10 +76,10 @@ curator:
 display:
   memory_notifications: "off"
 
-# The guarded media scripts exposed as MCP tools (mcp_media_queue,
-# mcp_media_status, mcp_media_missing, mcp_media_retry,
-# mcp_media_request_remove,
-# mcp_media_search, mcp_media_rescan, mcp_media_pending). There is
+# The guarded media scripts exposed as MCP tools (mcp__media__queue,
+# mcp__media__status, mcp__media__missing, mcp__media__retry,
+# mcp__media__request_remove,
+# mcp__media__search, mcp__media__rescan, mcp__media__pending). There is
 # deliberately NO approve/deny tool: removals and imports are always held for the
 # owner, who approves with the buttons on Telegram or on the box,
 # so the bot can never grant itself an approval.
