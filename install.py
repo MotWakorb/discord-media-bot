@@ -191,7 +191,7 @@ def read_env(path):
         with open(path, encoding="utf-8") as handle:
             for line in handle:
                 name, eq, value = line.strip().partition("=")
-                if eq and re.fullmatch(r"[A-Z_]+", name):
+                if eq and re.fullmatch(r"[A-Z][A-Z0-9_]*", name):
                     values[name] = value.strip().strip("'\"")
     return values
 
@@ -200,7 +200,7 @@ def env_text(template, values):
     """The template with its values filled in; settings it does not know go last."""
     done, out = set(), []
     for line in template.splitlines():
-        match = re.match(r"(?:# ?)?([A-Z_]+)=", line)
+        match = re.match(r"(?:# ?)?([A-Z][A-Z0-9_]*)=", line)
         name = match[1] if match else None
         if name in values and name not in done:
             done.add(name)
@@ -385,8 +385,8 @@ def questions(env, folder, first):
     env["DISCORD_ALLOWED_USERS"] = ",".join(dict.fromkeys([owner, *filter(None, others.split(","))]))
     env["DISCORD_ALLOWED_ROLES"] = ask_ids("Or a role ID that may use the bot (Enter for none)",
                                            env.get("DISCORD_ALLOWED_ROLES", ""), False)
-    env["DISCORD_ALLOWED_CHANNELS"] = ask_ids("Channel IDs it may answer in (Enter for all)",
-                                              env.get("DISCORD_ALLOWED_CHANNELS", ""), False)
+    env["DISCORD_ALLOWED_CHANNELS"] = ask("Channels it may answer in, IDs or #names, comma-separated (Enter for all)",
+                                          env.get("DISCORD_ALLOWED_CHANNELS", ""))
 
     config = None
     if first or yes("Change the AI model? This writes config.yaml again", False):

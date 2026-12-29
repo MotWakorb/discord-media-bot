@@ -1,5 +1,8 @@
 # Rendered by install.py. In Portainer, paste the installed copy as it is and
 # add HERMES_UID and HERMES_GID from .env under "Environment variables".
+# Its own project name, so it never takes over another stack called media-bot.
+name: discord-media-bot
+
 services:
   media-bot:
     image: nousresearch/hermes-agent:latest   # pin a version once it works for you

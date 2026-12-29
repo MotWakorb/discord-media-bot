@@ -118,7 +118,7 @@ def run(folder, answers, *args):
 ANSWERS = {
     "call itself": "Robo Desk", "Whose servers": "Sam O.", "Who approves": "the couch crew", "Time zone": ["Mars/Base", "Europe/London"],
     "Bot token from": "good", "Bot token": "good", "Your own Discord": ["12", OWNER], "Other people": "223456789012345678",
-    "Channel IDs": "", "Address, like https://openrouter": BASE + "/llm/v1", "API key (Enter if": "good", "Model name": "org/model-1",
+    "Channels it may": "#media, #tv", "Address, like https://openrouter": BASE + "/llm/v1", "API key (Enter if": "good", "Model name": "org/model-1",
     "Sonarr|Address": ["localhost:8989", BASE + "/sonarr/"], "Sonarr|API key": ["bad", "good"], "Radarr|Address": BASE + "/radarr",
     "Seerr|Address": BASE + "/seerr", "Emby|Address": BASE + "/emby", "Use Telegram": "y", "numeric user ID": "900",
     "Use SABnzbd": "y", "SABnzbd|Address": BASE + "/sab", "Use qBittorrent": "y", "qBittorrent|Address": BASE + "/qbit",
@@ -167,7 +167,7 @@ code, out, _ = run(home, {}, "--check")
 check("Telegram: press Start", code == 1 and "press Start" in out and "OK   Discord" in out, out)
 World.started = True
 with open(os.path.join(home, ".env"), "a") as handle:
-    handle.write("MY_OWN=1\n")
+    handle.write("MY_OWN=1\nS6_X2=a b\n")
 with open(os.path.join(home, "SOUL.md"), "w") as handle:
     handle.write("old")
 with open(os.path.join(home, "config.yaml"), "a") as handle:
@@ -176,7 +176,10 @@ code, out, _ = run(home, {}, "--update")
 check("--update renews the bot, keeps config and settings", code == 0 and "You are Robo Desk" in open(os.path.join(home, "SOUL.md")).read()
       and open(os.path.join(home, "config.yaml")).read().endswith("# mine\n") and install.read_env(os.path.join(home, ".env"))["MY_OWN"] == "1", out)
 code, out, _ = run(home, {})
-check("own settings survive a new setup", install.read_env(os.path.join(home, ".env")).get("MY_OWN") == "1")
+final = install.read_env(os.path.join(home, ".env"))
+check("own settings survive a new setup, digits and spaces too", (final.get("MY_OWN"), final.get("S6_X2")) == ("1", "a b"), final)
+check("channel names are kept", final["DISCORD_ALLOWED_CHANNELS"] == "#media, #tv")
+check("compose has its own project name", "\nname: discord-media-bot\n" in text["docker-compose.yml"])
 check("--check without a setup says so", run(home + "x", {}, "--check")[0] == 1 and not os.path.exists(home + "x"))
 
 print("== addresses ==")

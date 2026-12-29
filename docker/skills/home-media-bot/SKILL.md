@@ -6,7 +6,7 @@ license: AGPL-3.0-or-later
 metadata:
   hermes:
     tags: [media, sonarr, radarr, emby, seerr, discord, downloads, media-server]
-version: "1.0.0"
+version: "1.0.1"
 ---
 
 # Home Media Bot — Sonarr/Radarr/Emby/Seerr via MCP tools
