@@ -31,25 +31,25 @@ everything with examples; `help with TV` shows one topic.
 
 | Ask | Answer |
 |---|---|
-| `Is Rounders available?` | One verdict from Seerr, Sonarr/Radarr, Emby and the cleanup log: requested, downloading, ready, or removed and when |
-| `Is Severance downloading?` / `What's downloading right now?` | Percent done, time left and the download app, or why it is waiting: its turn, paused, stalled, unpacking |
-| `Is anything stuck?` / `Why is X stuck?` | The reason in plain words, for failed downloads and failed imports |
-| `What seasons of Entourage do we have?` / `Where do I find X on Emby?` | Seasons and episodes, and the Emby library they are in |
+| `Is <movie> available?` | One verdict from Seerr, Sonarr/Radarr, Emby and the cleanup log: requested, downloading, ready, or removed and when |
+| `Is <show> downloading?` / `What's downloading right now?` | Percent done, time left and the download app, or why it is waiting: its turn, paused, stalled, unpacking |
+| `Is anything stuck?` / `Why is <title> stuck?` | The reason in plain words, for failed downloads and failed imports |
+| `What seasons of <show> do we have?` / `Where do I find <title> on Emby?` | Seasons and episodes, and the Emby library they are in |
 | `What are we missing?` | How many monitored items have no file |
-| `What time is Jeopardy on?` / `What IIHF games are on today?` | Dispatcharr's guide, about a week ahead, with channels. Games are found by team, also when only the episode name has it |
-| `Do we have ESPN?` / `What channels are FOX affiliates?` | Channel number and group |
+| `What time is <show> on?` / `When does <team> play?` | Dispatcharr's guide, about a week ahead, with channels. Games are found by team, also when only the episode name has it |
+| `Do we have <channel>?` / `What channels are <network> affiliates?` | Channel number and group |
 | `Set my time zone to Eastern` | TV times and "today" follow that person's zone, in DMs and channels |
 
 ### Fix something
 
 | Ask | What happens | Approval |
 |---|---|---|
-| `Retry X` | Cancels a stuck download and searches again | Only if the result would be lower quality |
-| `Search for X` | Starts a new search for something missing | No |
-| `Rescan Emby for X` / `Rescan the folder for X` | Picks up files that are there but not showing | No |
-| `Roseanne S07E22 is the wrong episode` / `The audio is out of sync on X` | Finds a different release and swaps it in | **Always** |
-| `Import X` | Adds a finished download that Sonarr/Radarr refused | **Always** |
-| `Remove the X download` | Takes a bad download out of the queue | **Always** |
+| `Retry <title>` | Cancels a stuck download and searches again | Only if the result would be lower quality |
+| `Search for <title>` | Starts a new search for something missing | No |
+| `Rescan Emby for <title>` / `Rescan the folder for <title>` | Picks up files that are there but not showing | No |
+| `<show> S01E02 is the wrong episode` / `The audio is out of sync on <movie>` | Finds a different release and swaps it in | **Always** |
+| `Import <title>` | Adds a finished download that Sonarr/Radarr refused | **Always** |
+| `Remove the <title> download` | Takes a bad download out of the queue | **Always** |
 
 `What's waiting for approval?` lists open requests.
 
