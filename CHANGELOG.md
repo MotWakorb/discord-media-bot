@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.3
+
+The stack did not change; a restart is enough.
+
+- A server that accepts a connection but answers too slowly gave users a crash
+  report. They now get a plain message, and servers get 20 seconds instead of 10.
+- "Ready to watch" no longer says nothing was found when it could not check.
+
 ## 1.0.2
 
 **Security fix. The stack changed:** recreate the container, or paste the new

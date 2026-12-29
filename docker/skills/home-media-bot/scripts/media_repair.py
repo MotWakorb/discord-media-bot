@@ -193,7 +193,7 @@ def api_request(base: str, key: str, method: str, path: str, params=None, body=N
         if exc.code == 404:
             raise ApiError(f"not found (HTTP 404){suffix}") from exc
         raise ApiError(f"HTTP {exc.code}{suffix} on {method} /api/v3/{path}") from exc
-    except (urllib.error.URLError, TimeoutError) as exc:
+    except OSError as exc:  # also a connection that opens and then stays silent
         raise ApiError(f"cannot reach the server ({getattr(exc, 'reason', exc)})") from exc
 
 
@@ -1310,8 +1310,8 @@ def emby_post(base: str, key: str, path: str, params=None, body=None):
         if exc.code in (401, 403):
             raise me.ApiError(f"authentication failed (HTTP {exc.code}) — check the EMBY_API_KEY") from exc
         raise me.ApiError(f"HTTP {exc.code} on POST {path}") from exc
-    except urllib.error.URLError as exc:
-        raise me.ApiError(f"cannot reach the Emby server ({exc.reason})") from exc
+    except OSError as exc:  # also a connection that opens and then stays silent
+        raise me.ApiError(f"cannot reach the Emby server ({getattr(exc, 'reason', exc)})") from exc
 
 
 def emby_refresh(service: str) -> bool:

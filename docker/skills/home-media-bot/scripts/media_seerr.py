@@ -43,7 +43,7 @@ import media_maintainerr as mt
 import media_timezone as mz
 import media_watchable as mw
 
-TIMEOUT_SECONDS = 10
+TIMEOUT_SECONDS = 20
 MAX_TITLE_LEN = 80
 # Verified live against Seerr 3.5.2: take=250 is honored.
 REQUEST_PAGE_SIZE = 250
@@ -111,8 +111,8 @@ def seerr_get(base, key, path, params=None):
                 "(Settings -> General -> API Key)"
             ) from exc
         raise ApiError(f"HTTP {exc.code} on /api/v1/{path}: {detail}") from exc
-    except urllib.error.URLError as exc:
-        raise ApiError(f"cannot reach the Seerr server: {exc.reason}") from exc
+    except OSError as exc:  # also a connection that opens and then stays silent
+        raise ApiError(f"cannot reach the Seerr server: {getattr(exc, 'reason', exc)}") from exc
 
 
 def fetch_requests(base, key):

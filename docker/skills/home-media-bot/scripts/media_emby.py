@@ -29,7 +29,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-TIMEOUT_SECONDS = 10
+TIMEOUT_SECONDS = 20
 MAX_TITLE_LEN = 80
 MAX_MATCHES_PER_SECTION = 10
 SECTION_TYPES = ("tvshows", "movies")
@@ -97,8 +97,8 @@ def emby_get(base: str, key: str, path: str, params=None):
         if exc.code in (401, 403):
             raise ApiError(f"authentication failed (HTTP {exc.code}) — check the EMBY_API_KEY") from exc
         raise ApiError(f"HTTP {exc.code} on {path}") from exc
-    except urllib.error.URLError as exc:
-        raise ApiError(f"cannot reach the Emby server ({exc.reason})") from exc
+    except OSError as exc:  # also a connection that opens and then stays silent
+        raise ApiError(f"cannot reach the Emby server ({getattr(exc, 'reason', exc)})") from exc
     except json.JSONDecodeError as exc:
         raise ApiError("unexpected non-JSON response") from exc
 

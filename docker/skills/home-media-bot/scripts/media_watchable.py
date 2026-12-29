@@ -238,9 +238,12 @@ def cmd_check(query: str) -> int:
     if extra:
         lines.append(f"- … and {extra} more Emby-only match(es)")
 
+    if not lines and failed:
+        print(f'Could not check "{query}": not every server answered. Try again in a minute.')
+        return 1
     if not lines:
         print(f'Nothing found for "{query}" on the download servers or on Emby.')
-        return 1 if failed else 0
+        return 0
     print(f'Watchable check for "{query}":')
     for line in lines:
         print(line)

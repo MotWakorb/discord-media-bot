@@ -37,7 +37,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-TIMEOUT_SECONDS = 10
+TIMEOUT_SECONDS = 20
 SERVICES = ("sonarr", "radarr")
 MAX_TITLE_LEN = 80
 
@@ -104,8 +104,8 @@ def api_get(base: str, key: str, path: str, params=None):
         if exc.code in (401, 403):
             raise ApiError(f"authentication failed (HTTP {exc.code}) — check the API key") from exc
         raise ApiError(f"HTTP {exc.code} on /api/v3/{path}") from exc
-    except urllib.error.URLError as exc:
-        raise ApiError(f"cannot reach the server ({exc.reason})") from exc
+    except OSError as exc:  # also a connection that opens and then stays silent
+        raise ApiError(f"cannot reach the server ({getattr(exc, 'reason', exc)})") from exc
     except json.JSONDecodeError as exc:
         raise ApiError("unexpected non-JSON response") from exc
 
