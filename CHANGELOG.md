@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.2
+
+**Security fix. The stack changed:** recreate the container, or paste the new
+stack into Portainer.
+
+- The bot could edit its own skill folder, which holds its rules and scripts,
+  through a Hermes tool meant for self-improvement. That tool is now refused,
+  the folders are mounted read-only, and self-review is off.
+- An update removes files that do not belong in the bot's folders.
+- Portainer: `install.py` can leave the stack to Portainer, and `--compose`
+  prints what to paste.
+
+An existing `config.yaml` is not changed by an update. To turn self-review off
+there too, copy the `skills`, `auxiliary`, `curator` and `display` blocks from
+`docker/config.yaml`.
+
 ## 1.0.1
 
 - The container runs under its own Compose project name, so it cannot replace

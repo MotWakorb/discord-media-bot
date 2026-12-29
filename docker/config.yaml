@@ -63,6 +63,19 @@ platform_toolsets:
   discord:
     - skills
 
+# Hermes normally learns by rewriting its skills. Here the skill holds the
+# rules and the approval code, so that is off. media-requester refuses it too,
+# and docker-compose.yml mounts those folders read-only.
+skills:
+  creation_nudge_interval: 0
+auxiliary:
+  background_review:
+    enabled: false
+curator:
+  enabled: false
+display:
+  memory_notifications: "off"
+
 # The guarded media scripts exposed as MCP tools (mcp_media_queue,
 # mcp_media_status, mcp_media_missing, mcp_media_retry,
 # mcp_media_request_remove,
@@ -88,7 +101,7 @@ mcp_servers:
 # media-requester (docker/plugins/) tells the media tools which Discord user is
 # asking, for per-user time zones. Without it everyone gets the default zone.
 # It also handles the owner's Approve/Deny buttons on Telegram.
-# Hermes' own plugin updates post notices into the people channels, so they are
+# Hermes' own plugin updates post notices into the channels, so they are
 # off here; run `hermes plugins update` by hand.
 plugins:
   auto_apply: false

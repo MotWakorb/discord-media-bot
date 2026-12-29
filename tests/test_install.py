@@ -148,6 +148,8 @@ check("names reach the bot", "You are Robo Desk" in text["SOUL.md"] and "approva
 check("model and owner in the config", '"org/model-1"' in text["config.yaml"] and text["config.yaml"].count(OWNER) == 2
       and "good" not in text["config.yaml"], text["config.yaml"][:500])
 check("compose points at the folder", f'"{home}:/opt/data"' in text["docker-compose.yml"])
+check("its rules and code are mounted read-only", all(f'"{home}/{p}:/opt/data/{p}:ro"' in text["docker-compose.yml"] for p in (
+    "SOUL.md", "skills/home-media-bot", "plugins/media-requester")), text["docker-compose.yml"])
 check("scripts and plugin are in place", all(os.path.isfile(os.path.join(home, p)) for p in (
     "skills/home-media-bot/scripts/media_mcp_server.py", "plugins/media-requester/__init__.py", "plugins/media-requester/plugin.yaml")))
 
@@ -172,7 +174,12 @@ with open(os.path.join(home, "SOUL.md"), "w") as handle:
     handle.write("old")
 with open(os.path.join(home, "config.yaml"), "a") as handle:
     handle.write("# mine\n")
+os.makedirs(os.path.join(home, "skills/home-media-bot/references"))
+for name in ("references/x.md", "scripts/extra.py"):
+    open(os.path.join(home, "skills/home-media-bot", name), "w").close()
 code, out, _ = run(home, {}, "--update")
+check("--update removes what the bot added to its own skill", sorted(os.listdir(os.path.join(home, "skills/home-media-bot"))) ==
+      ["SKILL.md", "scripts"] and not os.path.exists(os.path.join(home, "skills/home-media-bot/scripts/extra.py")))
 check("--update renews the bot, keeps config and settings", code == 0 and "You are Robo Desk" in open(os.path.join(home, "SOUL.md")).read()
       and open(os.path.join(home, "config.yaml")).read().endswith("# mine\n") and install.read_env(os.path.join(home, ".env"))["MY_OWN"] == "1", out)
 code, out, _ = run(home, {})
@@ -180,6 +187,12 @@ final = install.read_env(os.path.join(home, ".env"))
 check("own settings survive a new setup, digits and spaces too", (final.get("MY_OWN"), final.get("S6_X2")) == ("1", "a b"), final)
 check("channel names are kept", final["DISCORD_ALLOWED_CHANNELS"] == "#media, #tv")
 check("compose has its own project name", "\nname: discord-media-bot\n" in text["docker-compose.yml"])
+code, out, _ = run(home, {"Portainer stack": "y"})
+check("Portainer: no second compose file", code == 0 and "Add stack" in out and not os.path.exists(os.path.join(home, "docker-compose.yml")), out)
+stack = run(home, {}, "--compose")[1]
+check("Portainer: the stack to paste is complete", stack == text["docker-compose.yml"], stack)
+run(home, {}, "--update")
+check("Portainer: an update leaves it that way", not os.path.exists(os.path.join(home, "docker-compose.yml")))
 check("--check without a setup says so", run(home + "x", {}, "--check")[0] == 1 and not os.path.exists(home + "x"))
 
 print("== addresses ==")

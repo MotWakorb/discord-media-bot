@@ -1,5 +1,4 @@
-# Rendered by install.py. In Portainer, paste the installed copy as it is and
-# add HERMES_UID and HERMES_GID from .env under "Environment variables".
+# The media bot. Made by install.py; settings and keys are in the data folder's .env.
 # Its own project name, so it never takes over another stack called media-bot.
 name: discord-media-bot
 
@@ -11,10 +10,14 @@ services:
     command: gateway run
     environment:
       # The user that owns the data folder on the host.
-      HERMES_UID: "${HERMES_UID:-10000}"
-      HERMES_GID: "${HERMES_GID:-10000}"
+      HERMES_UID: "{{UID}}"
+      HERMES_GID: "{{GID}}"
     volumes:
       - "{{DATA_DIR}}:/opt/data"
+      # Its rules and code, read-only: the bot cannot change itself.
+      - "{{DATA_DIR}}/SOUL.md:/opt/data/SOUL.md:ro"
+      - "{{DATA_DIR}}/skills/home-media-bot:/opt/data/skills/home-media-bot:ro"
+      - "{{DATA_DIR}}/plugins/media-requester:/opt/data/plugins/media-requester:ro"
     deploy:
       resources:
         limits:

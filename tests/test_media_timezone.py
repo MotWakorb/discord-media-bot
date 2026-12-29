@@ -104,6 +104,8 @@ check("a made-up asker is replaced", plugin.fill_in_asker(
 check("older tool naming", plugin.fill_in_asker(tool_name="mcp_media_timezone") == want)
 check("other tools untouched", plugin.fill_in_asker(tool_name="mcp__media__retry") is None
       and plugin.fill_in_asker(tool_name="terminal") is None)
+check("the bot cannot edit its own skills or memory", all(plugin.fill_in_asker(tool_name=name)["action"] == "block"
+      for name in ("skill_manage", "memory")) and plugin.fill_in_asker(tool_name="skill_view") is None)
 session["HERMES_SESSION_ACTOR_ID"] = ""
 check("merged turn: no asker rather than a wrong one", plugin.fill_in_asker(
     tool_name="mcp__media__timezone", args={"asker": "discord:1"})["args"] == {"asker": ""})

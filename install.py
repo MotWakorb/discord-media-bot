@@ -6,6 +6,7 @@ and writes everything Docker needs into one folder.
   python3 install.py                 first setup, or change settings
   python3 install.py --check         test the saved settings, change nothing
   python3 install.py --update        install new bot files, keep the settings
+  python3 install.py --compose       print the stack, to paste into Portainer
   --dir FOLDER                       where the bot lives (default: ~/media-bot)
 
 Run it on the machine that will run the bot, as the user who should own the
@@ -258,11 +259,35 @@ def install_files(folder, env):
     names = {"BOT_NAME": env.get("MEDIA_BOT_NAME") or "Media Bot", "OWNER": env.get("MEDIA_BOT_OWNER") or "the owner",
              "ADMINS": env.get("MEDIA_BOT_ADMINS") or "the admins"}
     write(os.path.join(folder, "SOUL.md"), render(bundled("SOUL.md"), names))
+    # Nothing but the bundle's files belongs in there; extra ones may be the
+    # bot's own edits from before these folders were read-only.
+    for part in (SKILL, PLUGIN):
+        for root, dirs, files in os.walk(os.path.join(folder, part), topdown=False):
+            for name in files:
+                os.unlink(os.path.join(root, name))
+            for name in dirs:
+                path = os.path.join(root, name)
+                os.unlink(path) if os.path.islink(path) else os.rmdir(path)
     write(os.path.join(folder, SKILL, "SKILL.md"), render(bundled(SKILL, "SKILL.md"), names))
     for part in (os.path.join(SKILL, "scripts"), PLUGIN):
         for name in sorted(os.listdir(os.path.join(BUNDLE, part))):
             if name.endswith((".py", ".yaml")):
                 write(os.path.join(folder, part, name), bundled(part, name))
+
+
+def stack_text(folder, env):
+    return render(bundled("docker-compose.yml"), {
+        "DATA_DIR": folder, "UID": env.get("HERMES_UID") or "10000", "GID": env.get("HERMES_GID") or "10000"})
+
+
+def install_stack(folder, env):
+    """One source of truth: with Portainer there is no compose file here."""
+    path = os.path.join(folder, "docker-compose.yml")
+    if env.get("MEDIA_BOT_STACK") == "portainer":
+        if os.path.exists(path):
+            os.unlink(path)
+    else:
+        write(path, stack_text(folder, env))
 
 
 def hand_over(folder):
@@ -402,6 +427,9 @@ def questions(env, folder, first):
                                                  "OWNER_DISCORD_ID": owner})
     for app in APPS:
         ask_app(app, env)
+    print("\nDocker")
+    env["MEDIA_BOT_STACK"] = "portainer" if yes("Will you run it as a Portainer stack?",
+                                                env.get("MEDIA_BOT_STACK") == "portainer") else "compose"
     env["TELEGRAM_ALLOWED_USERS"] = env.get("TELEGRAM_HOME_CHANNEL", "")
     return config
 
@@ -453,22 +481,30 @@ def main(argv=None):
     parser.add_argument("--dir", default="~/media-bot", help="where the bot lives (default: ~/media-bot)")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--check", action="store_true", help="test the saved settings, change nothing")
+    group.add_argument("--compose", action="store_true", help="print the stack, to paste into Portainer")
     group.add_argument("--update", action="store_true", help="install new bot files, keep the settings")
     args = parser.parse_args(argv)
     folder = os.path.abspath(os.path.expanduser(args.dir))
     env_path = os.path.join(folder, ".env")
     env = read_env(env_path)
-    if (args.check or args.update) and not env:
+    if (args.check or args.update or args.compose) and not env:
         print(f"No settings found in {folder}. Run install.py without options first, or pass --dir.")
         return 1
     if args.check:
         return 0 if check_all(env, folder) else 1
+    if args.compose:
+        print(stack_text(folder, env), end="")
+        return 0
     if args.update:
         saved = back_up(folder)
         install_files(folder, env)
+        install_stack(folder, env)
         hand_over(folder)
         print(f"Updated {folder}. The previous files are in {saved}")
-        print("Now run: docker restart media-bot")
+        if env.get("MEDIA_BOT_STACK") == "portainer":
+            print("Now restart media-bot. If the changelog says the stack changed, paste --compose into Portainer again.")
+        else:
+            print(f"Now run: cd {folder} && docker compose up -d --force-recreate")
         return 0
 
     print(f"Setting up the media bot in {folder}\nNothing is written until the end. Ctrl+C stops at any time.")
@@ -481,11 +517,15 @@ def main(argv=None):
     write(env_path, env_text(bundled(".env.example"), env), 0o600)
     if config:
         write(config_path, config)
-    write(os.path.join(folder, "docker-compose.yml"), render(bundled("docker-compose.yml"), {"DATA_DIR": folder}))
     install_files(folder, env)
+    install_stack(folder, env)
     hand_over(folder)
     print(f"\nWritten to {folder}." + (f" The previous files are in {saved}" if saved else ""))
-    print(f"\nStart the bot, now and after every change:\n  cd {folder} && docker compose up -d --force-recreate")
+    if env["MEDIA_BOT_STACK"] == "portainer":
+        print(f"\nPrint the stack:\n  python3 install.py --compose --dir {folder}\nIn Portainer: Stacks > Add stack, "
+              "name it discord-media-bot, paste it, Deploy. After changing settings, restart media-bot there.")
+    else:
+        print(f"\nStart the bot, now and after every change:\n  cd {folder} && docker compose up -d --force-recreate")
     print("Then say help to it in Discord. If it stays offline: docker logs media-bot")
     return 0
 

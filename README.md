@@ -145,6 +145,11 @@ cd ~/media-bot
 docker compose up -d
 ```
 
+**With Portainer:** say yes when the installer asks, then print the stack with
+`python3 install.py --compose`. In Portainer, go to **Stacks > Add stack**, name
+it `discord-media-bot`, paste it and deploy. Portainer then owns the stack, and
+the bot's folder has no compose file. The stack holds no keys.
+
 Say `help` to the bot in Discord.
 
 ## Change settings, update, check
@@ -155,8 +160,9 @@ python3 install.py --check    # tests every connection, changes nothing
 python3 install.py --update   # run from a newer release: new bot, same settings
 ```
 
-After changing settings, run `docker compose up -d --force-recreate` in the
-bot's folder. After an update, `docker restart media-bot`. The previous files
+After changing settings or updating, run `docker compose up -d --force-recreate`
+in the bot's folder. With Portainer, restart `media-bot`, and paste the stack
+again when the changelog says it changed. The previous files
 are kept in `backups/`, which contains your keys too.
 
 An update rewrites `SOUL.md`, `SKILL.md`, the scripts and the plugin. Your
@@ -176,6 +182,8 @@ Limits are in code, not only in the bot's instructions:
 
 - In Discord the model has no terminal, files, web or code. Its only way to your
   servers is a fixed set of tools.
+- It cannot change its own rules or code: the tool for that is refused, and
+  those folders are read-only in the container.
 - No tool can approve a request. Approvals come from your Telegram account or
   from the machine itself.
 - Seerr, Maintainerr, Dispatcharr and the download apps are only read.

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Fill in the `asker` argument of the per-user media tools.
+"""Fill in the `asker` argument of the per-user media tools, and keep the
+bot from changing itself.
 
 The model only sees a display name, and must not be trusted to say who is
 asking anyway. The gateway knows the sender's Discord ID, so this hook writes
@@ -27,6 +28,10 @@ def asker():
 
 
 def fill_in_asker(tool_name="", **_kwargs):
+    # Comes with the skills toolset and can rewrite this bot's own rules and
+    # scripts, approvals included. Nobody may do that through the chat.
+    if tool_name in ("skill_manage", "memory"):
+        return {"action": "block", "message": "This bot cannot change its own rules or skills."}
     if not PER_USER_TOOLS.fullmatch(tool_name or ""):
         return None
     try:
